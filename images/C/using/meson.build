@@ -71,7 +71,6 @@ images_using = files(
     'gih-array2D.png',
     'gih-array3D.png',
     'gih-correlation.png',
-    'gih-hands-layers.png',
     'gih-hands-stroke.png',
     'gih1234angl.png',
     'gih1234incr.png',
