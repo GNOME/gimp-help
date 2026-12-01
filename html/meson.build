@@ -310,7 +310,7 @@ foreach lang : target_linguas
                 '-r',       # recursive
                 '-u',       # update if newer, copy if missing
                 meson.current_build_dir() / lang / xml_private_dir / 'images',
-                meson.current_build_dir() / lang / 'images',
+                meson.current_build_dir() / lang,
             ],
             #install: true,
             #install_dir: install_prefix / lang / 'images' + '/',
