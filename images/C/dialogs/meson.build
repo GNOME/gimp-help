@@ -28,7 +28,6 @@ images_dialogs = files(
     'dashboard-dialog.png',
     'device-status.png',
     'dialogs-templates-edit-advanced.png',
-    'document-history-context-menu.png',
     'error-console.png',
     'export-aa-dialog.png',
     'export-ani-dialog.png',
