@@ -3,7 +3,6 @@
 
 images_menus_file = files(
     'print-tab3.png',
-    'save-as.png',
 )
 
 subdir('create')
