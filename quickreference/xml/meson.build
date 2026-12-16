@@ -7,12 +7,11 @@ qr_output = 'gimp-keys-' + lang + '.xml'
 
 # Copy the base xml to the build dir
 xml_lang = custom_target(qr_target,
-    input: [keys_xml],
-    depends: [copy_qr_pot_to_source],
+    input: [xml_files_quickreference],
     output: [qr_output],
     command: [
         cp,
-        '@INPUT@',
+        '@INPUT0@',
         '@OUTPUT@',
     ],
 )
@@ -31,7 +30,7 @@ foreach lang : target_linguas
                 xml2po,
                 '-k',
                 '--mode=gimphelp',
-                '--po-file=' + meson.project_build_root() + '/quickreference/po/' + lang + '.po',
+                '--po-file=' + meson.project_build_root() / 'po' / lang / 'gimp.po',
                 '--language=' + lang,
                 '--output=@OUTPUT@',
                 '@INPUT@',

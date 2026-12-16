@@ -10,7 +10,14 @@ xml_sources_root_files = [
     'introduction.xml',
     'key-reference.xml',
 ]
-xml_sources_root = files(xml_sources_root_files)
+
+# quickreference (non-docbook) xml
+xml_sources_quickreference = [
+    'gimp-keys.xml',
+]
+xml_files_quickreference = files(xml_sources_quickreference)
+
+xml_sources_root = files(xml_sources_root_files) + xml_files_quickreference
 
 subdir('appendix')
 subdir('concepts')

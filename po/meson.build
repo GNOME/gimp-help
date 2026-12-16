@@ -10,12 +10,17 @@ po_additional_files = files('LINGUAS')
 
 
 all_po_targets = []
+all_qr_targets = {}
 
 foreach lang : po_target_linguas
     if lang != 'en'
         subdir(lang)
         all_po_targets += lang_po_targets
+
+        # collect quickreference po targets (included in gimp.po)
+        all_qr_targets += {lang: lang_qr_target}
     endif
 endforeach
 
 po_dependencies = all_po_targets
+qr_po_targets   = all_qr_targets

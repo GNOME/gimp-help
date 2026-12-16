@@ -1,6 +1,7 @@
 # Language specific po subdir
 
 lang_po_targets = []
+lang_qr_target  = []
 
 po_files_root = [
     ['appendix.po',     appendix_pot],
@@ -37,6 +38,12 @@ foreach pof : po_files_root
         #build_always_stale: true,
     )
     lang_po_targets += gimp_po_lang
+
+    # gimp.po also includes strings for our quickreference
+    # We need a list of these targets to build the qr xml files
+    if pof[0] == 'gimp.po'
+        lang_qr_target += gimp_po_lang
+    endif
 endforeach
 
 subdir('filters')
