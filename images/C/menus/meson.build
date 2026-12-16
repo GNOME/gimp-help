@@ -3,7 +3,6 @@
 
 images_menus = files(
     'image-menu-bar.png',
-    'select.png',
     'taj_orig_2.png',
 )
 
