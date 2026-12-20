@@ -162,7 +162,6 @@ images_using = files(
     'straightline2.png',
     'straightline3.png',
     'straightline4.png',
-    'tab-menu-add-tab.png',
     'tab-menu-single-window-mode.png',
     'tab-menu.png',
     'tagging1.png',
