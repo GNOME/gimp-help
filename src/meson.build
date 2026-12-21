@@ -9,15 +9,13 @@ xml_sources_root_files = [
     'help-missing.xml',
     'introduction.xml',
     'key-reference.xml',
-]
-
-# quickreference (non-docbook) xml
-xml_sources_quickreference = [
+    # quickreference (non-docbook) xml
     'gimp-keys.xml',
 ]
-xml_files_quickreference = files(xml_sources_quickreference)
 
-xml_sources_root = files(xml_sources_root_files) + xml_files_quickreference
+xml_files_quickreference = files('gimp-keys.xml')
+
+xml_sources_root = files(xml_sources_root_files)
 
 subdir('appendix')
 subdir('concepts')
