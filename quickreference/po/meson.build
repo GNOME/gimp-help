@@ -34,6 +34,7 @@ qr_po_files = files(
     'sv.po',
     'tr.po',
     'uk.po',
+    'uz.po',
     'zh_CN.po',
 )
 

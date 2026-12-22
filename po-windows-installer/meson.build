@@ -37,6 +37,7 @@ installer_po_files = files(
     'sv.po',
     'tr.po',
     'uk.po',
+    'uz.po',
     'zh_CN.po',
 )
 installer_misc_i18n_files = files(

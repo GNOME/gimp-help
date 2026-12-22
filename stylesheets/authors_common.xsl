@@ -77,6 +77,7 @@
       sv:Swedish
       tr:Turkish
       uk:Ukrainian
+      uz:Uzbek
       zh_CN:Simplified_Chinese
     </xsl:variable>
     <xsl:variable name="tail"

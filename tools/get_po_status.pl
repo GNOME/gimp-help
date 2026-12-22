@@ -85,6 +85,7 @@ my %Languages = (
 	sv => "Swedish",
 	tr => "Turkish",
 	uk => "Ukrainian",
+	uz => "Uzbek",
 	zh_CN => "Simplified Chinese",
 );
 
