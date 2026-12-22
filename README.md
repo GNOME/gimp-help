@@ -29,7 +29,7 @@ on the `master` branch. We accept and will review MR's targeting 3.2.
 The online, daily updated, manuals for all supported languages are available at:
 
 - [GIMP 3.2 manuals](https://docs.gimp.org/index.html#gimp-online) (Autotools build)
-- [GIMP 3.2 manuals](https://testing.docs.gimp.org/index.html#gimp-online) (_Experimental meson build)
+- [GIMP 3.2 manuals](https://testing.docs.gimp.org/index.html#gimp-online) (Experimental meson build)
 
 (This is not a typo.)
 
@@ -64,7 +64,8 @@ us the native localized name for your language to be used on our website.
 If you have set up a build environment for gimp-help you can test the
 translation:
 - When using meson (preferred):
-  + Set up your meson build if you haven't done that yet, see [Experimental meson build instructions](#Experimental meson build instructions).
+  + Set up your meson build if you haven't done that yet, see
+  [Experimental meson build instructions](#experimental-meson-build-instructions).
   + Run `ninja && ninja install`. If you set things up correctly it
   should find your updated html when opening help from GIMP.
   + Alternatively only run `ninja`, browse to gimp-help's build folder
@@ -471,7 +472,7 @@ files will be removed. These are marked *autotools only*.
 
 A Python script is available to automate updating all files. This script
 should be used instead of updating manually:
-  - From the `gimp-help` source folder start `../tools/add_lang.py` with
+  - From the `gimp-help` source folder start `./tools/add_lang.py` with
   the following command line parameters in this order:
     + iso language code
     + US English name for the language
