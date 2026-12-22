@@ -127,25 +127,26 @@ build-image:
 
   when: always
 
-po-validate:
+.test-base:
   rules:
     - <<: *CI_MERGE
     - <<: *CI_COMMIT
       variables: {}
-  stage: test
-  image: $CI_REGISTRY_IMAGE:build-debian-latest
+  image: $CI_REGISTRY_IMAGE:build-debian-${DEB_VERSION}-${RUNNER}
+  variables:
+    DEB_VERSION: "trixie"
+    RUNNER: "x86_64_v3"
+
+po-validate:
+  extends: .test-base
   script:
     - cd po
     - find . -type f -print0 | xargs -0 ../tools/validate_po.py $1 $2
   needs: ["build-image"]
 
 check-broken-images:
-  rules:
-    - <<: *CI_MERGE
-    - <<: *CI_COMMIT
-      variables: {}
+  extends: .test-base
   stage: test
-  image: $CI_REGISTRY_IMAGE:build-debian-latest
   script:
     - if ./tools/validate_references.py -b | grep 'BROKEN:'; then echo "ERROR missing images found!" && false; exit 2; fi;
   needs: ["build-image"]
