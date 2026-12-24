@@ -2,8 +2,8 @@
 
 GIMP-Help is a help system designed to display GIMP's User Manual using
 a browser or HTML renderers.  
-Our documentation is written in [DocBook XML](https://docbook.org/), which
-allows us to create a highly customizable documentation system.
+Our documentation is written in [DocBook XML 4.5](https://tdg.docbook.org/tdg/4.5/docbook.html),
+which allows us to create a highly customizable documentation system.
 
 We currently maintain the following versions of the documentation:
 - The work-in-progress manual for version 3.2 of GIMP is available
@@ -17,7 +17,11 @@ on the `master` branch. We accept and will review MR's targeting 3.2.
 1. [Online manuals](#online-manuals)
 2. [Tips for contributing](#tips-for-contributing)  
   2.1 [Translating](#how-to-help-translating-the-manual)  
-  2.2 [Manual writing](#how-to-help-writing-the-manual)
+  2.2 [Updating documentation](#how-to-help-writing-the-manual)  
+    2.2.1 [Prerequisites](#prerequisites)  
+    2.2.2 [Building gimp-help](#building-gimp-help)  
+    2.2.3 [Making changes to the documentation](#making-changes-to-the-documentation)  
+    2.2.4 [What happens after opening a Merge Request](#what-happens-after-opening-a-merge-request)
 3. [Documentation issues](#documentation-issues)
 4. [Creating a Release](#creating-a-release)
 5. [Updating supported languages](#updating-supported-languages)
@@ -116,20 +120,106 @@ Most of the GIMP developers can also be reached on the #gimp
 IRC channel on irc.gimp.org. The best chances to talk are
 usually during European evening hours.
 
+Writing and updating the documentation involves editing XML files
+in [Docbook 4.5 format](https://tdg.docbook.org/tdg/4.5/docbook.html).
+Don't let that scare you away. When you start just check how the
+surrounding text is written. It shouldn't take long to get the
+hang of it and you are always welcome to ask for advice.
+
+The first thing you should try is building the manual locally.
+You need to be able to do this so that you can check your changes
+on your own computer. Please check below on how to build the
+documentation.
+
 If some of the instructions below are unclear, don't hesitate
 to ask in one of the places mentioned above.
 
-#### Experimental meson build instructions
+#### Prerequisites
+1. On Windows you should install [MSYS2](https://www.msys2.org/)
+if you don't have that yet. For `gimp-help` we use the CLANG64
+environment by default (or CLANGARM64 on ARM computers), but
+UCRT64 should also work. For more information, refer to
+[Environments](https://www.msys2.org/docs/environments/) in the MSYS2
+documentation.
+Note that we have heard that `Cygwin` should work too, but we do
+not test whether that is still the case.
+2. Install at least all required packages for building the manual.
+    + Minimum: `autotools` or `meson` [at least version 1.10], `libxslt`,
+      `python`, `perl`, `libxml2`, `python3-libxml2` (on MSYS2 this is
+      included in libxml2), `docbook-xml`, and `docbook-xsl`.
+      With these packages, you can build the English html help.
+    + Version control support: `git`.
+    + *Optional:* To build quick reference PDFs: `librsvg2-2`. For some
+      languages you may also need to install the appropriate
+      [Noto fonts](https://fonts.google.com/noto). 
+      For more information, refer to
+      [issue #410](https://gitlab.gnome.org/GNOME/gimp-help/-/issues/410)
+      To install librsvg2-2 for MSYS2, refer to 
+      [Base Package: mingw-w64-librsvg](https://packages.msys2.org/base/mingw-w64-librsvg)
+      for information about what package to install.
+      When building with autotools you can use `make pdf` to
+      build quick reference PDFs for all languages. With meson you need to
+      enable the relevant option, see later.
+    + For localization: gettext, intltool and *optional:* the polib Python
+      package for validation of po files.
+      *Outdated needs rewriting to use venv* To install polib, use a package
+      manager (e.g., pacman) to install pip, and then use pip to install polib.
+      gettext may already be installed in an MSYS2 environment.
+    + *Optional:* To build the Windows installers: [InnoSetup](https://jrsoftware.org/inno-setup).
+      When using meson InnoSetup will be automatically downloaded and installed
+      when needed.
+    + *Optional:* To create an architecture diagram of the build process: `dot`,
+      which is part of `graphviz`. Not yet available for our meson build.
+      For MSYS2, refer to
+      [Base Package: mingw-w64-graphviz](https://packages.msys2.org/base/mingw-w64-graphviz)
+      for information about what package to install. To generate the diagram,
+      use `make dot`.
+    + *Deprecated, not working:* To build PDF versions of the help: `dblatex`
+      [dblatex SourceForce site](https://dblatex.sourceforge.net/),
+      which does not work at this time on modern distros nor on Windows.
+      There currently is no plan to port this to meson. Note that PDF versions
+      of gimp-help are no longer being created because dblatex doesn't seem
+      to be compatible with more recent versions of Python. Refer to
+      [#138](https://gitlab.gnome.org/GNOME/gimp-help/-/issues/138) for more
+      information. When everything is set up correctly, use `make pdf-xx` to
+      build a PDF for a single language or `make pdf-local` to build PDFs for
+      all languages.
+    + *Deprecated:* The autogen script also checks if `pngnq` and `pngcrush` are
+      installed, but they are not used.
+3. Use git to get a local copy of the master branch of `gimp-help`:
+    - If you don't have a [Gnome GitLab](https://gitlab.gnome.org/)
+      account yet, create one (you can use GitHub credentials to login).
+    - Make sure you set up set up an [SSH](https://handbook.gnome.org/infrastructure/ssh-keys.html)
+      key or you won't be able to fork projects.
+    - Go to https://gitlab.gnome.org/GNOME/gimp-help and
+      create your own fork by clicking on "Fork" on the top
+      right of the page.
+    - Go to your fork at https://gitlab.gnome.org/YOUR_USERNAME/gimp-help
+    - gimp-help uses a CI pipeline to validate the contents of the repo at each
+      commit. Make sure to setup the CI settings for your fork correctly:
+      + `Settings > General > Visibility`:
+        - Set `Project visibility` to `Public`
+        - Enable `Repository` with `Everyone With Access`
+        - Enable `CI/CD` with `Everyone With Access`
+        - Enable `Container registry` (any visibility level)
+      + `Settings > CI/CD > General pipelines`:
+        - Enable `Public pipelines`
+    - Clone your fork: `git clone git@ssh.gitlab.gnome.org:YOUR_USERNAME/gimp-help.git`
+      (You can find the exact clone URL under the `Code` button on the
+      web interface of your fork.)
+
+#### Building gimp-help
+
+- Start a terminal. On Windows use a MSYS2 CLANG64 terminal.
+See prerequisites for more information on MSYS2.
+- `cd` to your build directory (create if needed).
+
+**Experimental meson build instructions**  
 The autotools Makefiles are being phased out and will be replaced
 by meson, which is currently in an experimental stage. You are
-encouraged to use that for building the manual. This should
+encouraged to use meson for building the manual. This should
 be faster than building with autotools.
-For required packages see below, in addition you will also need
-the `meson` package.
 
-To build with meson:
-- Start a terminal.
-- cd to your build directory (create if needed)
 - Setup env vars for `$HELP_PREFIX` and `$SRCDIR` or replace
 with actual values below. Replace "en nl" with the language(s)
 you want to build.
@@ -140,30 +230,39 @@ the build dir. See the meson manual for details.
 than 4), you can specify a max load, e.g. `ninja -l 4.5`.
 - If you want to, you can install the languages so that GIMP can
 find the local manual. Run: `ninja install --no-rebuild`.
-- Optionally test if everything is ok with the build by
-running `ninja test`.
+- Optional, but we advise to do this before creating a MR: test if
+everything is ok with the build by running `ninja test`.
 
-*Continuing with the regular instructions*
-To get started, here is a checklist of things you should do:
-- If you don't have a [Gnome GitLab](https://gitlab.gnome.org/)
-  account yet, create one (you can use GitHub credentials to login).
-- Make sure you set up set up an [SSH](https://handbook.gnome.org/infrastructure/ssh-keys.html)
-  key or you won't be able to fork projects.
-- Go to https://gitlab.gnome.org/GNOME/gimp-help and
-  create your own fork by clicking on "Fork" on the top
-  right of the page.
-- Go to your fork at https://gitlab.gnome.org/YOUR_USERNAME/gimp-help
-- gimp-help uses a CI pipeline to validate the contents of the repo at each
-  commit. Make sure to setup the CI settings for your fork correctly:
-  + `Settings > General > Visibility`:
-    - Set `Project visibility` to `Public`
-    - Enable `Repository` with `Everyone With Access`
-    - Enable `CI/CD` with `Everyone With Access`
-    - Enable `Container registry` (any visibility level)
-  + `Settings > CI/CD > General pipelines`:
-    - Enable `Public pipelines`
-- Make sure to read our [documentation guidelines](documentation-guidelines.md),
+**Autotools build instructions**  
+
+- Assuming you have cloned the git repo on your computer,
+  make a build dir inside or outside your tree depending
+  on your personal preference, then run from the build dir:
+  `../autogen.sh --prefix=${INSTALL_PREFIX} --without-gimp`.
+  + Note: If you want to build help for only a specific subset of supported
+    languages, add `ALL_LINGUAS="en xx"`; where the value in quotes is a
+    space separated list of language codes. Then, when you use a `make`
+    command without specifying a language, such as `make html` instead of
+    `make html-en`, you will build outputs for only your chosen languages.
+  + Note: You can rerun the autogen script to rebuild the make files. For
+    example, if you want to change which languages you build help for, or
+    you install a new package.
+- On Windows you may have to add `DESTDIR=$BUILD_DIR $SRCDIR`.
+- After running autogen once, you can use the following
+  command repeatedly for making the English manual:
+  `make html-en`.
+
+**Both meson and autotools:**
+
+- You can check the output in your build dir in the
+  `/html/en/` folder for the English language documentation.
+
+#### Making changes to the documentation
+- Start by reading our [documentation guidelines](documentation-guidelines.md),
   which includes the [style guide](documentation-guidelines.md#style-guide).
+  It lists general requirements for our documentation as well as more
+  specific style related matters you should take into account.
+- All documentation files must be valid [DocBook XML 4.5](https://tdg.docbook.org/tdg/4.5/docbook.html).
 - For relatively small and simple edits you can use the web-ide
   if you don't want to set up a build environment on your computer.
   + In the left-hand menu, expand the `Code` section, and then select
@@ -185,101 +284,47 @@ To get started, here is a checklist of things you should do:
   + Next you need to create a Merge Request (MR) for the commit.
   + This MR will show up in the main gimp-help repository and
     will be reviewed and evaluated.
+
 - For more complicated edits, reordering parts of the help,
   or adding screenshots, you should clone the repository to
-  your computer and work on it locally.
-  + On your fork of gimp-help, click the blue `Code` button
-    and choose your preferred method to clone the repository.
-  + In case you are on Windows, it is strongly advised to
-    set up a MSYS2 environment, so that you can build and
-    test the gimp-help repository. MSYS2 includes multiple environments, each
-    of which is accessed through its own executable. We advise that you use
-    UCRT64 or CLANG64. For more information, refer to
-    [Environments](https://www.msys2.org/docs/environments/) in the MSYS2
-    documentation.
-  + TODO: Other OS's may need some setting up too. Add
-    details here as needed.
-  + You need the following packages to build the documentation:
-    + Minimum: autotools or meson [at least version 1.10], libxslt, python,
-      perl, libxml2, python3-libxml2 (on MSYS2 this is included in libxml2),
-      docbook-xml, and docbook-xsl.
-      With these packages, you can build the English html help.
-    + Version control: git.
-    + To build quick start PDFs: librsvg2-2. For some languages, you may also
-      need to install the appropriate [Noto fonts](https://fonts.google.com/noto). 
-      For more information, refer to
-      [#410](https://gitlab.gnome.org/GNOME/gimp-help/-/issues/410)
-      To install librsvg2-2 for MSYS2, refer to 
-      [Base Package: mingw-w64-librsvg](https://packages.msys2.org/base/mingw-w64-librsvg)
-      for information about what package to install. You can use `make pdf` to
-      build quick start PDFs for all languages. 
-    + For localization: gettext, intltool and the polib Python package for
-      validation of po files.
-      To install polib, use a package manager (e.g., pacman) to install pip,
-      and then use pip to install polib. gettext may already be installed in
-      an MSYS2 environment.
-    + To build the Windows installers: intltool and innosetup. When using meson
-      InnoSetup will be automatically downloaded and installed when needed.
-    + To create an architecture diagram of the build process: dot, which is
-      part of graphviz. Not yet available for our meson build. For MSYS2, refer to
-      [Base Package: mingw-w64-graphviz](https://packages.msys2.org/base/mingw-w64-graphviz)
-      for information about what package to install. To generate the diagram,
-      use `make dot`.
-    + To build PDF versions of the help: dblatex (does not work at this time).
-      There currently is no plan to port this to meson. Note that PDF versions
-      of gimp-help are no longer being created because dblatex doesn't seem
-      to be compatible with more recent versions of Python. Refer to
-      [#138](https://gitlab.gnome.org/GNOME/gimp-help/-/issues/138) for more
-      information. When everything is set up correctly, use `make pdf-xx` to
-      build a PDF for a single language or `make pdf-local` to build PDFs for
-      all languages.
-      + TODO: Test and confirm the process to install dblatex. For more
-        information, refer to the
-        [dblatex SourceForce site](https://dblatex.sourceforge.net/).
-    + Note: the autogen script also checks if pngnq and pngcrush are
-      installed, but they are not used.
-  + Assuming you have cloned the git repo on your computer,
-    make a build dir inside or outside your tree depending
-    on your personal preference, then run from the build dir:
-    `../autogen.sh --prefix=${INSTALL_PREFIX} --without-gimp`.
-    + Note: If you want to build help for only a specific subset of supported
-      languages, add `ALL_LINGUAS="en xx"`; where the value in quotes is a
-      space separated list of language codes. Then, when you use a `make`
-      command without specifying a language, such as `make html` instead of
-      `make html-en`, you will build outputs for only your chosen languages.
-    + Note: You can rerun the autogen script to rebuild the make files. For
-      example, if you want to change which languages you build help for, or
-      you install a new package.
-  + TODO: On Windows you may have to add `--build=mingw64`,
-    possibly also `DESTDIR=$BUILD_DIR $SRCDIR`.
-  + After running autogen once, you can use the following
-    command repeatedly for making the English manual:
-    `make html-en`.
-  + You can check the output in your build dir in the
-    /html/en/ folder.
-  + If that is working, select a file from the /src/
-    folder that you want to work on and start editing.
-  + When finished with a set of related edits, you
-    should first validate your changes to check that
-    you didn't make any mistakes in the docbook XML
-    format. The command for this is `make validate-en`.
-  + If everything is fine commit your changes with a
-    descriptive commit message. Make sure you always do
-    related changes in a separate branch.
+  your computer and work on it locally, as explained in the prerequisites.
+
+  + The source of the manual can be found in XML files in the `src/`
+    folder of gimp-help.
+  + Find a topic that interests you or that needs updating and start
+     writing. You could also take a look at our issue tracker at
+    https://gitlab.gnome.org/GNOME/gimp-help/-/work_items
+  + Select a file that you want to work on and start editing.
+  + When finished with a set of related edits, you should first validate
+    your changes to check that you didn't make any mistakes in the
+    docbook XML format.
+    With meson you do this by running `ninja test`.
+    The command for autotools is `make validate-en`.
+  + We prefer that each change (MR) a single topic instead of several
+    unrelated changes. We encourage you to start a new git branch for
+    each separate topic you are working on.
+  + If everything is fine commit your changes with a descriptive commit
+    message.
   + Push your changes to your fork on Gnome GitLab.
   + Make sure the CI pipeline succeeds. Otherwise, inspect the pipeline for the
-    cause of failure and fix it.
+    cause of failure and fix it. We use a rebase strategy for gimp-help,
+    so please do not use merge commits to update your branch.
   + Go to your online fork and click the Merge Request
     button.
+  + We advise to check the box that allows Gitlab to remove the branch
+    after your change has been accepted and committed.
+
+#### What happens after opening a Merge Request
 - Make sure that you have notifications enabled, because you
   may be asked to change certain things, or need to explain
   why you made certain changes.
 - Don't expect a reply immediately. There is only a small
   team working on this. A review can sometimes take weeks or
-  even months, although we try to get back to you sooner.
-- Some additional info can also be read in the manual, see
-  https://docs.gimp.org/en/gimp-contributing.html
-  (although some parts there need to be revised).
+  even months, although we usually get back to you within a
+  few days.
+- Don't hesitate to ask for clarification is anything is unclear.
+  We are a friendly team and don't expect new contributors to
+  know all details right from the start.
 
 TODO
 - Mention that make sometimes causes certain po translations
@@ -290,15 +335,6 @@ TODO
   a user may encounter an externally-managed-environment error when they
   attempt to install python packages through pip. 
 
-Preferably build the most up to date manual yourself or check
-the latest uploaded version at https://docs.gimp.org/en/.
-
-The source of the manual can be found in XML files in the /src
-directory of this repository. Find a topic that interests you
-or that needs updating and start writing.
-
-You could also take a look at our issue tracker at
-https://gitlab.gnome.org/GNOME/gimp-help/issues
 
   ### What you should know
 
