@@ -3,7 +3,6 @@
 
 
 subdir('base-examples')
-subdir('contribute')
 subdir('dialogs')
 subdir('filters')
 subdir('glossary')

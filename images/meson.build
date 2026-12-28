@@ -3,7 +3,6 @@ subdir('common')
 
 images_C_files = \
     images_base_examples + \
-    images_contribute + \
     images_dialogs + \
     images_dialogs_examples + \
     images_filters + \
