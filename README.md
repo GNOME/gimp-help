@@ -21,7 +21,8 @@ on the `master` branch. We accept and will review MR's targeting 3.2.
     2.2.1 [Prerequisites](#prerequisites)  
     2.2.2 [Building gimp-help](#building-gimp-help)  
     2.2.3 [Making changes to the documentation](#making-changes-to-the-documentation)  
-    2.2.4 [What happens after opening a Merge Request](#what-happens-after-opening-a-merge-request)
+    2.2.4 [Tips for adding and updating screenshots](#tips-for-adding-and-updating-screenshots)
+    2.2.5 [What happens after opening a Merge Request](#what-happens-after-opening-a-merge-request)
 3. [Documentation issues](#documentation-issues)
 4. [Creating a Release](#creating-a-release)
 5. [Updating supported languages](#updating-supported-languages)
@@ -103,7 +104,7 @@ or the localized images will not be used.
 
 More in general, also follow the relevant [guidelines](documentation-guidelines.md)
 regarding image handling. In general you should use the same theme and icon theme
- as the English image.
+as the English image.
 
 ### How to help writing the manual
 
@@ -314,6 +315,10 @@ everything is ok with the build by running `ninja test`.
   + We advise to check the box that allows Gitlab to remove the branch
     after your change has been accepted and committed.
 
+#### Tips for adding and updating screenshots
+- See the section on [image handling](documentation-guidelines.md#image-handling)
+  in our documentation guidelines.
+
 #### What happens after opening a Merge Request
 - Make sure that you have notifications enabled, because you
   may be asked to change certain things, or need to explain
@@ -372,37 +377,6 @@ TODO
 
   The name of the HTML draft file depends on its id (not on the name
   of the XML source file!) and is displayed when the file is created.
-
-
-###  Hints for making good screenshots
-
-  * When making screenshots, make sure you use the default GIMP theme
-    and Symbolic icons. In most places we use the dark version of our theme,
-    try to follow that.
-    If we want a completely unified look that would mean creating all images
-    on one platform with one chosen theme. That would lock out contributors
-    on other platforms, which is not something we want to do.
-  * Use default fonts like Bitstream Vera Sans - FIXME This is not a
-    crossplatform default font, we need a better suggestion.
-  * Crop the window manager borders; or even more if the image is intended
-    to only show a limited set of things that need an explanation.
-  * Before saving an image as PNG, check if you can convert it to indexed
-    mode without loss of quality (saves space and bandwidth) FIXME:
-    see pngnq that does that for you including reducing size, but beware
-    for small images size may increase. This also only works well with
-    screenshots that do not show any photos or similar. You have to check
-    first if the resulting image does not differ too much from the original.
-    Maybe tell not to add metadata unless needed, no comment, no thumbnail,
-    maybe also no color profile or is it better to have that included.
-  * TODO Add info about the different pngcrush programs
-    pngnq in my tests is often the smallest (default settings), but check
-    if the result isn't too different from the original.
-  * Provide your source images (eg. for making new screenshots in other
-    languages) - add info where in the source tree they should be added,
-    info to keep xcf size as small as possible, small image dimensions
-    where possible (64 x 64?) - set "use better but slower compression"
-    when saving to xcf; for most example imagess using 8 bit integer precision
-    is enough, unless specifically demonstrating higher bit depth.
 
 
 ## Documentation issues

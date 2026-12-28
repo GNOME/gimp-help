@@ -1,4 +1,4 @@
-# gimp-help documentation guidelines
+  # gimp-help documentation guidelines
 
 ### Table of Contents
 1. [Style guide](#style-guide)
@@ -110,49 +110,26 @@ setting it up beforehand.
 
 ## Image handling
 
-- If you remove the reference to an image from the documentation, don't forget
-  to actually delete the image (unless it is used elsewhere in the
-  documentation, which should be checked first).
-- You should also check if that image has translated versions. These should be
-  removed too.
-- There is a make target to check for unused (orphaned) images:
-  `make check-images-en` to check the original images, replace `en` with
-  your language of choice to check for translated images in that language.
-  At this moment, there is no target to check all languages at once,
-  feel free to contribute this.
-- If you update an image with text where that text has changed considerably,
-  e.g. dialogs with new options, you should look at the translated images too.
-  If they are too different, it's probably better to remove them to show the
-  up-to-date English image.
-- Try not to add dialog images or other images with text, that can be
-  documented well enough without showing an image. Because every image with
-  text needs a translated version for each language that we support.
-  In certain cases you may be able to split one image with text into a part
-  that has text and a part without that doesn't need to be translated.
-- Images that show the interface should use the default theme and icon theme.
-  A lot of people using image editors seem to prefer a dark theme over a light
-  theme, but we accept both. Just try to be consistent inside the same section
-  of the documentation with other recently added images. Changes to images only
-  to make them consistent should first be discussed in an issue or MR.
-- Where possible, exclude the window decorations from screenshots. The window
-  borders are often the most notable differences between Platforms. We should
-  not distract users with this when we can, e.g. most filter options dialogs.
-- Similarly, if we need multiple screenshots where one part always stays the
-  same, we should only show the relevant part.
-- Images that mostly show our interface can often be exported as indexed png,
-  without losing much in quality. This saves storage space and keeps downloads
-  smaller for our users. If you decide to use indexed, make sure that it doesn't
-  degrade the image quality too much.
-- File sizes, download speeds and bandwidth are still relevant in certain parts
-  of the world. On top of that, git without large file support is not very well
-  suited for many large binary blobs like images. It can degrade the performance
-  of repository cloning and updating. All reasons, to try to keep the image
-  sizes down and not to update images too often.
-- Be aware that some dialogs can differ between platforms or even be only
-  available on some platforms, e.g. the print dialog, debug preferences, etc.
-  This should be clearly mentioned in the documentation.
-- When creating a new image please:
-  + Make the name all lowercase.
+### General
+  + When making screenshots, make sure you use the default GIMP theme
+    and Symbolic icons. In most places we use the dark version of our theme,
+    try to follow that.
+    If we want a completely unified look that would mean creating all images
+    on one platform with one chosen theme. That would lock out contributors
+    on other platforms, which is not something we want to do.
+  + In the rare cases you need to use a font (see also Internationalization
+    Considerations), try use a font that is available on all platforms, or
+    at least has similar alternatives.
+    TODO: Give some suggestions.
+  + When exporting do not add metadata or thumbail, nor any other extra data
+    that is not required.
+
+
+### Adding new images
+  + Most images should be exported as PNG, especially if they show the
+    interface. Exceptions can be made for original or edited photos and
+    other cases where that makes sense.
+  + The filename should be all lowercase.
   + Use a dash/minus sign to connect words; do not use underscores.
   + Use complete words, not abbreviations, e.g. `rectangle-select` instead
     of `rectsel`, except when naming stock icons (in which case we keep the
@@ -163,6 +140,85 @@ setting it up beforehand.
   + All stock icons as used by GIMP should be added in the `stock-icons` folder,
     and use the same name as used by GIMP. These images do not need to be
     localized.
+  + If you need a sample image to work with, choose a small size and if
+    possible reuse an existing one. Some can be found in `base-examples`,
+    which is where new ones should be added. There exist some other
+    regularly used images in other folders that should eventually be
+    moved there too.
+  + Run `./tools/generate_meson_build.py` to update relevant `meson.build`
+    files after adding a new image.
+
+### Removing images
+- If you remove the reference to an image from the documentation, don't forget
+  to actually delete the image (unless it is used elsewhere in the
+  documentation, which should be checked first).
+  Run `./tools/generate_meson_build.py` to update relevant `meson.build` files.
+- You should also check if that image has translated versions. These should be
+  removed too.
+- There is a make target to check for unused (orphaned) images:
+  `make check-images-en` to check the original images, replace `en` with
+  your language of choice to check for translated images in that language.
+  When using the `meson` build, running `ninja test` will do the same
+  check for all enabled languages only!
+- If you update an image with text where that text has changed considerably,
+  e.g. dialogs with new options, you should look at the translated images too.
+  If they are too different, it's probably better to remove them to show the
+  up-to-date English image.
+
+### Internationalization Considerations
+- Example images should not contain text unless really necessary. Consider
+  if you can add the text separately, that way other languages don't need
+  a localized version.
+- Try not to add dialog images or other images with text, that can be
+  documented well enough without showing an image. Because every image with
+  text needs a translated version for each language that we support.
+  In certain cases you may be able to split one image with text into a part
+  that has text and a part without that doesn't need to be translated.
+- In the rare case you do require an image with text, you should make the
+  XCF available under `src/images/` so that translators can recreate the
+  image in their language. Add a note where they can find the XCF
+  before the `<imagedata>` tag in the XML file like this:
+  `<!-- TRANSLATORS: The corresponding XCF file can be found at src/images/example.xcf -->`
+
+### Consistency
+- Images that show the interface should use the default theme and icon theme.
+  A lot of people using image editors seem to prefer a dark theme over a light
+  theme, but we accept both. Just try to be consistent inside the same section
+  of the documentation with other recently added images. Changes to images only
+  to make them consistent should first be discussed in an issue or MR.
+- Be aware that some dialogs can differ between platforms or even be only
+  available on some platforms, e.g. the print dialog, debug preferences, etc.
+  This should be clearly mentioned in the documentation, but in general there
+  is no need to show an image for each platform.
+- Where possible, exclude the window decorations from screenshots. The window
+  borders are often the most notable differences between Platforms. We should
+  not distract users with this when we can, e.g. most filter options dialogs.
+  Nowadays we show the entire window for most filters and other dialogs, but
+  I'm still not certain if that's the best thing to do, although it saves
+  some time cropping.
+- Similarly, if we need multiple screenshots where one part always stays the
+  same, we should only show the relevant part.
+
+### Storage and Version Control Considerations
+- Images that mostly show our interface can often be exported as indexed png,
+  without losing much in quality. This saves storage space and keeps downloads
+  smaller for our users. If you decide to use indexed, make sure that it doesn't
+  degrade the image quality too much.
+- `pngnq` can do that for you including reducing size, but for small images the
+  size may increase. This also only works well with screenshots that do not
+  show any photos or similar.
+- File sizes, download speeds and bandwidth are still relevant in certain parts
+  of the world. On top of that, git without large file support is not very well
+  suited for many large binary blobs like images. It can degrade the performance
+  of repository cloning and updating. All reasons, to try to keep the image
+  sizes down and not to update images too often.
+- This is one reason we don't update interface screenshots with just minor
+  differences.
+- Set "use better but slower compression" when saving to xcf; for most example
+  images using 8 bit integer precision is enough, unless specifically
+  demonstrating higher bit depth.
+
+
 
 ## Moving documentation
 
