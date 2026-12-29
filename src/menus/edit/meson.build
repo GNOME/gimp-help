@@ -14,6 +14,7 @@ xml_sources_menus_edit_files = [
     'fill-selection-outline.xml',
     'input-devices.xml',
     'introduction.xml',
+    'manage-extensions.xml',
     'module-manager.xml',
     'paste-as-brush.xml',
     'paste-as-floating-data-in-place.xml',

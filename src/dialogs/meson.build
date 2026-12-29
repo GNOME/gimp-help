@@ -25,6 +25,7 @@ xml_sources_dialogs_files = [
     'error-console.xml',
     'export-file-dialog.xml',
     'export-file-formats.xml',
+    'extensions-dialog.xml',
     'file-aa-export.xml',
     'file-ani-export.xml',
     'file-bmp-export.xml',
