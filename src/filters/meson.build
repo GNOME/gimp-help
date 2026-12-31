@@ -8,6 +8,7 @@ xml_sources_filters_files = [
     'blur.xml',
     'combine.xml',
     'common-features.xml',
+    'common-gegl-tool-options.xml',
     'decor.xml',
     'distort.xml',
     'edge-detect.xml',
